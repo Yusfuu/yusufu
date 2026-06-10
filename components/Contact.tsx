@@ -3,6 +3,9 @@
 import { motion } from 'framer-motion';
 import { socialLinks as links } from '@/lib/constants';
 import { SectionHeader } from './SectionHeader';
+import { CopyButton } from './CopyButton';
+
+const EMAIL = 'youssefhajjari01@gmail.com';
 
 export default function Contact() {
   return (
@@ -69,8 +72,9 @@ export default function Contact() {
         viewport={{ once: true, margin: '-80px' }}
         transition={{ delay: 0.7 }}
         style={{
-          display: 'flex',
-          justifyContent: 'center',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '8px',
           marginBottom: '48px',
         }}>
         <motion.a
@@ -94,8 +98,9 @@ export default function Contact() {
             borderColor: 'rgba(0,212,255,0.7)',
           }}
           whileTap={{ scale: 0.97 }}>
-          youssefhajjari01@gmail.com
+          {EMAIL}
         </motion.a>
+        <CopyButton copy={EMAIL} />
       </motion.div>
 
       <div

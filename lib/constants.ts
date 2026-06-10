@@ -51,7 +51,7 @@ export const techs: {
   // Tools
   { name: 'Docker', key: 'docker', color: '#2496ed', cat: 'Tools' },
   { name: 'AWS', key: 'aws', color: '#ff9900', cat: 'Tools' },
-  { name: 'Terraform', key: 'terraform', color: '#f05032', cat: 'Tools' },
+  { name: 'Terraform', key: 'terraform', color: '#7B42BC ', cat: 'Tools' },
   { name: 'GitHub', key: 'github', color: '#ffffff', cat: 'Tools' },
 ];
 

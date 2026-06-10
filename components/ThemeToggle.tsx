@@ -9,16 +9,12 @@ export default function ThemeToggle() {
     return (localStorage.getItem('yh-theme') as 'dark' | 'light') ?? 'dark';
   });
 
-  const mounted = typeof window !== 'undefined';
-
   const toggle = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
     localStorage.setItem('yh-theme', next);
     document.documentElement.setAttribute('data-theme', next);
   };
-
-  if (!mounted) return null;
 
   return (
     <motion.button

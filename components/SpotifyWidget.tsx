@@ -134,12 +134,10 @@ export default function SpotifyWidget() {
 
   useEffect(() => {
     const poll = async () => {
-      try {
-        const res = await fetch('/api/spotify', { cache: 'no-store' });
-        const json = await res.json();
-        setData(json);
-        if (json.progress !== undefined) setProgress(json.progress);
-      } catch {}
+      const res = await fetch('/api/spotify', { cache: 'no-store' });
+      const json = await res.json();
+      setData(json);
+      if (json.progress !== undefined) setProgress(json.progress);
     };
     pollRef.current = poll;
     poll();
