@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Bebas_Neue, Outfit, JetBrains_Mono } from 'next/font/google';
 import { ReactLenis } from 'lenis/react';
+import { SITE_URL } from '@/lib/constants';
 import './globals.css';
 
 const bebasNeue = Bebas_Neue({
@@ -23,7 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://youssef-hajjari.vercel.app'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'Youssef Hajjari — Full Stack JavaScript Developer',
     template: '%s | Youssef Hajjari',
@@ -43,14 +44,12 @@ export const metadata: Metadata = {
     'Casablanca',
     'Morocco',
   ],
-  authors: [
-    { name: 'Youssef Hajjari', url: 'https://youssef-hajjari.vercel.app' },
-  ],
+  authors: [{ name: 'Youssef Hajjari', url: SITE_URL }],
   creator: 'Youssef Hajjari',
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://youssef-hajjari.vercel.app',
+    url: SITE_URL,
     siteName: 'Youssef Hajjari',
     title: 'Youssef Hajjari — Full Stack JavaScript Developer',
     description:
@@ -71,7 +70,7 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
   },
-  alternates: { canonical: 'https://youssef-hajjari.vercel.app' },
+  alternates: { canonical: SITE_URL },
 };
 
 export default function RootLayout({
@@ -86,11 +85,7 @@ export default function RootLayout({
       <body suppressHydrationWarning>
         <ReactLenis
           root
-          options={{
-            lerp: 0.1,
-            smoothWheel: true,
-            syncTouch: false,
-          }}>
+          options={{ lerp: 0.1, smoothWheel: true, syncTouch: false }}>
           {children}
         </ReactLenis>
       </body>

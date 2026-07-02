@@ -30,7 +30,6 @@ export const techs: {
   { name: 'JavaScript', key: 'js', color: '#f7df1e', cat: 'Frontend' },
   { name: 'TypeScript', key: 'ts', color: '#3178c6', cat: 'Frontend' },
   { name: 'React', key: 'react', color: '#61dafb', cat: 'Frontend' },
-
   { name: 'Next.js', key: 'nextjs', color: '#ffffff', cat: 'Frontend' },
   { name: 'Vue.js', key: 'vue', color: '#42b883', cat: 'Frontend' },
   { name: 'Tailwind', key: 'tailwind', color: '#38bdf8', cat: 'Frontend' },
@@ -51,7 +50,7 @@ export const techs: {
   // Tools
   { name: 'Docker', key: 'docker', color: '#2496ed', cat: 'Tools' },
   { name: 'AWS', key: 'aws', color: '#ff9900', cat: 'Tools' },
-  { name: 'Terraform', key: 'terraform', color: '#7B42BC ', cat: 'Tools' },
+  { name: 'Terraform', key: 'terraform', color: '#7B42BC', cat: 'Tools' },
   { name: 'GitHub', key: 'github', color: '#ffffff', cat: 'Tools' },
 ];
 
@@ -71,3 +70,5 @@ export const stack = [
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
 export type Category = (typeof categories)[number];
+
+export const SITE_URL = 'https://youssef-hajjari.vercel.app';

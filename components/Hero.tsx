@@ -5,6 +5,7 @@ import { useTextScramble } from '@/lib/useTextScramble';
 import Image from 'next/image';
 import { useRef } from 'react';
 import { EASE, socialLinks as socials } from '@/lib/constants';
+import { useLenis } from 'lenis/react';
 
 const container = {
   hidden: {},
@@ -23,9 +24,9 @@ const lineVariant = {
 export default function Hero() {
   const { text: name } = useTextScramble('YOUSSEF HAJJARI', 400);
   const imageRef = useRef<HTMLDivElement>(null);
-  const mounted = typeof window !== 'undefined';
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
+  const lenis = useLenis();
   const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [8, -8]), {
     stiffness: 120,
     damping: 20,
@@ -100,7 +101,7 @@ export default function Hero() {
         <motion.div
           variants={container}
           initial='hidden'
-          animate={mounted ? 'show' : 'hidden'}
+          animate='show'
           style={{ flex: '1 1 0', minWidth: 0 }}>
           {/* Status badge */}
           <div style={{ overflow: 'hidden', marginBottom: '28px' }}>
@@ -230,8 +231,8 @@ export default function Hero() {
             <motion.div
               variants={lineVariant}
               style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-              <motion.a
-                href='#about'
+              <motion.button
+                onClick={() => lenis?.scrollTo('#about')}
                 style={{
                   padding: 'clamp(10px, 2vw, 13px) clamp(20px, 4vw, 30px)',
                   background:
@@ -251,7 +252,7 @@ export default function Hero() {
                 }}
                 whileTap={{ scale: 0.97 }}>
                 about me →
-              </motion.a>
+              </motion.button>
               <motion.a
                 href='mailto:youssefhajjari01@gmail.com'
                 style={{
