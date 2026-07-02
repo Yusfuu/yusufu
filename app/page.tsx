@@ -6,15 +6,10 @@ import GrainOverlay from '@/components/GrainOverlay';
 import ClientWidgets from '@/components/Clientwidgets';
 import { stack } from '@/lib/constants';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+
 export default function Home() {
   return (
     <>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `try{var t=localStorage.getItem('yh-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}`,
-        }}
-      />
-
       <SpeedInsights />
       <GrainOverlay />
       <ClientWidgets />
