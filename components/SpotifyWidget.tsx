@@ -72,6 +72,10 @@ function SpotifyIcon() {
   );
 }
 
+function PlayingBars() {
+  return <div className='spotify-bars' aria-hidden='true'><i /><i /><i /></div>;
+}
+
 function formatTime(ms: number) {
   const seconds = Math.floor(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -211,10 +215,8 @@ export default function SpotifyWidget() {
           aria-label={`Now playing: ${track.title ?? 'Spotify'}`}
           onClick={() => setExpanded((open) => !open)}>
           <SpotifyIcon />
-          <span>{track.title ?? 'Now playing'}</span>
-          <svg className='spotify-chevron' aria-hidden='true' width='14' height='14' viewBox='0 0 16 16' fill='none'>
-            <path d='m4 6 4 4 4-4' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' />
-          </svg>
+          <PlayingBars />
+          <span className='spotify-pill-title' title={track.title}>{track.title ?? 'Now playing'}</span>
         </button>
       ) : (
         <div className='spotify-pill spotify-offline'>
@@ -229,32 +231,33 @@ export default function SpotifyWidget() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.18 }}>
-          <div className='spotify-track'>
+          {track.albumArt && track.albumArt !== failedArtwork && (
             <div className='spotify-art'>
-              {track.albumArt && track.albumArt !== failedArtwork ? (
-                <Image
-                  key={track.albumArt}
-                  src={track.albumArt}
-                  alt=''
-                  fill
-                  sizes='48px'
-                  onError={() => setFailedArtwork(track.albumArt ?? undefined)}
-                />
-              ) : <SpotifyIcon />}
+              <Image
+                key={track.albumArt}
+                src={track.albumArt}
+                alt=''
+                fill
+                sizes='(max-width: 300px) calc(100vw - 40px), 260px'
+                onError={() => setFailedArtwork(track.albumArt ?? undefined)}
+              />
+              <div className='spotify-art-indicator'><PlayingBars /></div>
             </div>
+          )}
+          <div className='spotify-track'>
             <div className='spotify-track-info'>
               <p className='spotify-title'>{track.title ?? 'Now playing'}</p>
               {track.artist && <p className='spotify-artist'>{track.artist}</p>}
             </div>
+            {track.duration && track.progress != null ? (
+              <PlaybackProgress key={at} duration={track.duration} progress={track.progress} sampledAt={at} />
+            ) : null}
+            {track.songUrl && (
+              <a className='spotify-link' href={track.songUrl} target='_blank' rel='noreferrer'>
+                Open in Spotify <span aria-hidden='true'>↗</span>
+              </a>
+            )}
           </div>
-          {track.duration && track.progress != null ? (
-            <PlaybackProgress key={at} duration={track.duration} progress={track.progress} sampledAt={at} />
-          ) : null}
-          {track.songUrl && (
-            <a className='spotify-link' href={track.songUrl} target='_blank' rel='noreferrer'>
-              Open in Spotify <span aria-hidden='true'>↗</span>
-            </a>
-          )}
         </motion.div>
       )}
     </div>
