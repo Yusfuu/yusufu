@@ -514,18 +514,15 @@ main, .site-footer {
   right: 24px;
   z-index: 50;
   display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-end;
-  gap: 8px;
+  justify-content: flex-end;
 }
 
 .spotify-pill {
   display: flex;
   align-items: center;
-  gap: 9px;
-  min-height: 44px;
+  gap: 10px;
   max-width: min(240px, 100%);
-  padding: 0 12px;
+  padding: 10px 16px;
   border: 1px solid var(--color-control-border);
   border-radius: 100px;
   background: var(--color-surface);
@@ -533,7 +530,11 @@ main, .site-footer {
   font: 500 0.8125rem var(--font-body);
 }
 
-button.spotify-pill:hover, .spotify-pill[aria-expanded='true'] {
+.spotify-pill[hidden] {
+  display: none;
+}
+
+button.spotify-pill:hover {
   border-color: var(--color-spotify);
   background: var(--color-surface2);
 }
@@ -560,7 +561,6 @@ button.spotify-pill:hover, .spotify-pill[aria-expanded='true'] {
 
 .spotify-offline {
   --spotify-message-duration: 240ms;
-  min-height: 36px;
   border-color: var(--color-border2);
   cursor: default;
 }
@@ -663,6 +663,17 @@ button.spotify-pill:hover, .spotify-pill[aria-expanded='true'] {
   overflow-wrap: anywhere;
 }
 
+a.spotify-track-info {
+  color: inherit;
+  cursor: default;
+  text-decoration: none;
+}
+
+a.spotify-track-info:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .spotify-title {
   font-size: 0.9375rem;
   font-weight: 600;
@@ -687,16 +698,7 @@ button.spotify-pill:hover, .spotify-pill[aria-expanded='true'] {
   font-family: var(--font-mono);
 }
 
-.spotify-link {
-  justify-self: start;
-  min-height: 32px;
-  align-content: center;
-  color: var(--color-accent);
-  font-size: 0.8125rem;
-  text-underline-offset: 0.2em;
-}
-
-.spotify-widget button, .spotify-widget a {
+.spotify-widget button {
   cursor: default;
 }
 
@@ -724,8 +726,7 @@ button.spotify-pill:hover, .spotify-pill[aria-expanded='true'] {
   .spotify-widget {
     position: relative;
     inset: auto;
-    flex-direction: column;
-    align-items: flex-start;
+    justify-content: flex-start;
     max-width: 1100px;
     margin-inline: auto;
     padding: 0 clamp(20px, 6vw, 80px) 20px;
