@@ -513,8 +513,13 @@ main, .site-footer {
   bottom: 24px;
   right: 24px;
   z-index: 50;
-  display: flex;
-  justify-content: flex-end;
+  display: grid;
+  justify-items: end;
+  align-items: end;
+}
+
+.spotify-widget > * {
+  grid-area: 1 / 1;
 }
 
 .spotify-pill {
@@ -590,6 +595,7 @@ button.spotify-pill:hover {
   width: 260px;
   max-width: 100%;
   overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--color-border2);
   border-radius: 16px;
   background: var(--color-surface);
@@ -669,11 +675,6 @@ a.spotify-track-info {
   text-decoration: none;
 }
 
-a.spotify-track-info:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
 .spotify-title {
   font-size: 0.9375rem;
   font-weight: 600;
@@ -724,12 +725,26 @@ a.spotify-track-info:hover {
 
 @media (max-width: 800px) {
   .spotify-widget {
+    --spotify-gutter: clamp(20px, 6vw, 80px);
     position: relative;
     inset: auto;
-    justify-content: flex-start;
+    justify-items: start;
     max-width: 1100px;
     margin-inline: auto;
-    padding: 0 clamp(20px, 6vw, 80px) 20px;
+    padding: 0 var(--spotify-gutter) 20px;
   }
 
+  .spotify-pill[hidden] {
+    display: flex;
+    visibility: hidden;
+  }
+
+  .spotify-panel {
+    position: absolute;
+    grid-area: auto;
+    bottom: calc(100% + 8px);
+    left: var(--spotify-gutter);
+    max-width: calc(100% - 2 * var(--spotify-gutter));
+    max-height: var(--spotify-space-above, calc(100dvh - 110px));
+  }
 }

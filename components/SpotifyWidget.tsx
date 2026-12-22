@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 
 interface NowPlaying {
   isPlaying: boolean;
@@ -190,22 +190,29 @@ export default function SpotifyWidget() {
       if (!widgetRef.current?.contains(event.target as Node)) setExpanded(false);
     }
 
-    function closeOnScroll() {
+    function closeOnViewportChange() {
       restoreFocus.current = panelRef.current?.contains(document.activeElement) ?? false;
       setExpanded(false);
     }
 
     document.addEventListener('pointerdown', closeOnOutsidePress);
-    window.addEventListener('scroll', closeOnScroll, { passive: true });
+    window.addEventListener('scroll', closeOnViewportChange, { passive: true });
+    window.addEventListener('resize', closeOnViewportChange);
     return () => {
       document.removeEventListener('pointerdown', closeOnOutsidePress);
-      window.removeEventListener('scroll', closeOnScroll);
+      window.removeEventListener('scroll', closeOnViewportChange);
+      window.removeEventListener('resize', closeOnViewportChange);
     };
   }, [expanded]);
 
   useLayoutEffect(() => {
     if (expanded) {
-      panelRef.current?.focus({ preventScroll: true });
+      const panel = panelRef.current;
+      if (panel && widgetRef.current) {
+        const spaceAbove = Math.max(0, widgetRef.current.getBoundingClientRect().top - 24);
+        panel.style.setProperty('--spotify-space-above', `${spaceAbove}px`);
+        panel.focus({ preventScroll: true });
+      }
     } else if (restoreFocus.current) {
       triggerRef.current?.focus({ preventScroll: true });
       restoreFocus.current = false;
@@ -236,7 +243,7 @@ export default function SpotifyWidget() {
           type='button'
           ref={triggerRef}
           hidden={expanded}
-          aria-expanded={false}
+          aria-expanded={expanded}
           aria-label={`Now playing: ${track.title ?? 'Spotify'}`}
           onClick={() => setExpanded(true)}>
           <SpotifyIcon />
@@ -249,41 +256,45 @@ export default function SpotifyWidget() {
           <OfflineMessage />
         </div>
       )}
-      {expanded && track.isPlaying && (
-        <motion.div
-          className='spotify-panel'
-          ref={panelRef}
-          tabIndex={-1}
-          role='region'
-          aria-label='Spotify playback details'
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.18 }}>
-          {track.albumArt && track.albumArt !== failedArtwork && (
-            <div className='spotify-art'>
-              <Image
-                key={track.albumArt}
-                src={track.albumArt}
-                alt=''
-                fill
-                sizes='(max-width: 300px) calc(100vw - 40px), 260px'
-                onError={() => setFailedArtwork(track.albumArt ?? undefined)}
-              />
-              <div className='spotify-art-indicator'><PlayingBars /></div>
+      <AnimatePresence>
+        {expanded && track.isPlaying && (
+          <motion.div
+            key='player'
+            className='spotify-panel'
+            ref={panelRef}
+            tabIndex={-1}
+            role='region'
+            aria-label='Spotify playback details'
+            initial={{ opacity: 0, y: 8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}>
+            {track.albumArt && track.albumArt !== failedArtwork && (
+              <div className='spotify-art'>
+                <Image
+                  key={track.albumArt}
+                  src={track.albumArt}
+                  alt=''
+                  fill
+                  sizes='(max-width: 300px) calc(100vw - 40px), 260px'
+                  onError={() => setFailedArtwork(track.albumArt ?? undefined)}
+                />
+                <div className='spotify-art-indicator'><PlayingBars /></div>
+              </div>
+            )}
+            <div className='spotify-track'>
+              {track.songUrl ? (
+                <a className='spotify-track-info' href={track.songUrl} target='_blank' rel='noreferrer'>
+                  {trackInfo}
+                </a>
+              ) : <div className='spotify-track-info'>{trackInfo}</div>}
+              {track.duration && track.progress != null ? (
+                <PlaybackProgress key={at} duration={track.duration} progress={track.progress} sampledAt={at} />
+              ) : null}
             </div>
-          )}
-          <div className='spotify-track'>
-            {track.songUrl ? (
-              <a className='spotify-track-info' href={track.songUrl} target='_blank' rel='noreferrer'>
-                {trackInfo}
-              </a>
-            ) : <div className='spotify-track-info'>{trackInfo}</div>}
-            {track.duration && track.progress != null ? (
-              <PlaybackProgress key={at} duration={track.duration} progress={track.progress} sampledAt={at} />
-            ) : null}
-          </div>
-        </motion.div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
