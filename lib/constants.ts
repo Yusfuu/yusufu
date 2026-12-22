@@ -1,74 +1,53 @@
-export const categories = [
-  'All',
-  'Frontend',
-  'Backend',
-  'Database',
-  'Tools',
-] as const;
+export const HEADLINE = 'Full-Stack & Mobile Developer';
+export const EMAIL = 'youssefhajjari01@gmail.com';
+export const SITE_URL = 'https://youssef-hajjari.vercel.app';
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/youssef-hajjari';
 
-export const OFFLINE_MSGS = [
-  'shipping code...',
-  'in the zone 🎯',
-  'git commit -m "vibe"',
-  'console.log(life)',
-  'brewing coffee ☕',
-  'reading the docs',
-  'touching grass 🌿',
-  'thinking deeply...',
-  'npm i happiness',
-];
-
-export const POLL_INTERVAL = 30_000;
-
-export const techs: {
-  name: string;
-  key: string;
-  color: string;
-  cat: Category;
-}[] = [
-  // Frontend
-  { name: 'JavaScript', key: 'js', color: '#f7df1e', cat: 'Frontend' },
-  { name: 'TypeScript', key: 'ts', color: '#3178c6', cat: 'Frontend' },
-  { name: 'React', key: 'react', color: '#61dafb', cat: 'Frontend' },
-  { name: 'Next.js', key: 'nextjs', color: '#ffffff', cat: 'Frontend' },
-  { name: 'Vue.js', key: 'vue', color: '#42b883', cat: 'Frontend' },
-  { name: 'Tailwind', key: 'tailwind', color: '#38bdf8', cat: 'Frontend' },
-  { name: 'Vite', key: 'vite', color: '#646cff', cat: 'Frontend' },
-  // Backend
-  { name: 'Node.js', key: 'nodejs', color: '#68a063', cat: 'Backend' },
-  { name: 'Express', key: 'express', color: '#cccccc', cat: 'Backend' },
-  { name: 'NestJS', key: 'nestjs', color: '#e0234e', cat: 'Backend' },
-  { name: 'GraphQL', key: 'graphql', color: '#e10098', cat: 'Backend' },
-  { name: 'Apollo', key: 'apollo', color: '#311c87', cat: 'Backend' },
-  { name: 'Laravel', key: 'laravel', color: '#ff2d20', cat: 'Backend' },
-  // Database
-  { name: 'PostgreSQL', key: 'postgres', color: '#336791', cat: 'Database' },
-  { name: 'MongoDB', key: 'mongodb', color: '#47a248', cat: 'Database' },
-  { name: 'Redis', key: 'redis', color: '#dc382d', cat: 'Database' },
-  { name: 'Firebase', key: 'firebase', color: '#ffca28', cat: 'Database' },
-  { name: 'Prisma', key: 'prisma', color: '#5a67d8', cat: 'Database' },
-  // Tools
-  { name: 'Docker', key: 'docker', color: '#2496ed', cat: 'Tools' },
-  { name: 'AWS', key: 'aws', color: '#ff9900', cat: 'Tools' },
-  { name: 'Terraform', key: 'terraform', color: '#7B42BC', cat: 'Tools' },
-  { name: 'GitHub', key: 'github', color: '#ffffff', cat: 'Tools' },
+export const techs = [
+  {
+    category: 'Web & Mobile',
+    items: [
+      { name: 'React', icon: 'react', url: 'https://react.dev/' },
+      { name: 'Next.js', icon: 'nextjs', url: 'https://nextjs.org/' },
+      { name: 'React Native', icon: 'react', url: 'https://reactnative.dev/' },
+      { name: 'Vue.js', icon: 'vue', url: 'https://vuejs.org/' },
+      { name: 'Tailwind CSS', icon: 'tailwind', url: 'https://tailwindcss.com/' },
+    ],
+  },
+  {
+    category: 'Backend & APIs',
+    items: [
+      { name: 'Node.js', icon: 'nodejs', url: 'https://nodejs.org/en' },
+      { name: 'NestJS', icon: 'nestjs', url: 'https://nestjs.com/' },
+      { name: 'Express', icon: 'express', url: 'https://expressjs.com/' },
+      { name: 'GraphQL', icon: 'graphql', url: 'https://graphql.org/' },
+      { name: 'Apollo', icon: 'apollo', url: 'https://www.apollographql.com/docs/' },
+      { name: 'Laravel', icon: 'laravel', url: 'https://laravel.com/' },
+    ],
+  },
+  {
+    category: 'Data',
+    items: [
+      { name: 'PostgreSQL', icon: 'postgres', url: 'https://www.postgresql.org/' },
+      { name: 'MongoDB', icon: 'mongodb', url: 'https://www.mongodb.com/' },
+      { name: 'Redis', icon: 'redis', url: 'https://redis.io/' },
+      { name: 'Firebase', icon: 'firebase', url: 'https://firebase.google.com/' },
+    ],
+  },
+  {
+    category: 'Cloud & tooling',
+    items: [
+      { name: 'Docker', icon: 'docker', url: 'https://www.docker.com/' },
+      { name: 'AWS', icon: 'aws', url: 'https://aws.amazon.com/' },
+      { name: 'Terraform', icon: 'terraform', url: 'https://developer.hashicorp.com/terraform' },
+      { name: 'GitHub', icon: 'github', url: 'https://github.com/' },
+      { name: 'Vite', icon: 'vite', url: 'https://vite.dev/' },
+    ],
+  },
 ];
 
 export const socialLinks = [
   { name: 'github', url: 'https://github.com/Yusfuu' },
-  { name: 'linkedin', url: 'https://www.linkedin.com/in/youssef-hajjari' },
+  { name: 'linkedin', url: LINKEDIN_URL },
   { name: 'medium', url: 'https://medium.com/@yusfuu' },
-  { name: 'twitter', url: 'https://twitter.com/Yosufuu' },
 ];
-
-export const stack = [
-  { name: 'Next.js', url: 'https://nextjs.org' },
-  { name: 'Framer Motion', url: 'https://www.framer.com/motion/' },
-  { name: 'Lenis', url: 'https://lenis.darkroom.engineering/' },
-];
-
-export const EASE = [0.16, 1, 0.3, 1] as const;
-
-export type Category = (typeof categories)[number];
-
-export const SITE_URL = 'https://youssef-hajjari.vercel.app';

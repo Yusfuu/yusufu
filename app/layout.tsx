@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Bebas_Neue, Outfit, JetBrains_Mono } from 'next/font/google';
-import { ReactLenis } from 'lenis/react';
-import { SITE_URL } from '@/lib/constants';
+import { HEADLINE, SITE_URL } from '@/lib/constants';
 import './globals.css';
 
 const bebasNeue = Bebas_Neue({
@@ -23,54 +22,38 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+const title = `Youssef Hajjari — ${HEADLINE}`;
+const description =
+  'Youssef Hajjari is a Full-Stack & Mobile Developer in Casablanca, Morocco. Explore his work with React, React Native, Next.js, TypeScript, Node.js, and NestJS.';
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: 'Youssef Hajjari — Full Stack JavaScript Developer',
-    template: '%s | Youssef Hajjari',
-  },
-  description:
-    'Self-taught Full Stack JavaScript developer from Casablanca. Specializing in React, Next.js, Node.js, TypeScript and GraphQL. Open to new opportunities.',
-  keywords: [
-    'Youssef Hajjari',
-    'Yusfuu',
-    'Full Stack Developer',
-    'JavaScript Developer',
-    'TypeScript',
-    'React',
-    'Next.js',
-    'Node.js',
-    'GraphQL',
-    'Casablanca',
-    'Morocco',
-  ],
+  title: { default: title, template: '%s | Youssef Hajjari' },
+  description,
   authors: [{ name: 'Youssef Hajjari', url: SITE_URL }],
-  creator: 'Youssef Hajjari',
+  alternates: { canonical: SITE_URL },
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: SITE_URL,
     siteName: 'Youssef Hajjari',
-    title: 'Youssef Hajjari — Full Stack JavaScript Developer',
-    description:
-      'Self-taught Full Stack developer from Casablanca building scalable web apps.',
+    title,
+    description,
     images: [
-      { url: '/og.webp', width: 1200, height: 630, alt: 'Youssef Hajjari' },
+      { url: '/og.webp', width: 1200, height: 630, alt: title },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Youssef Hajjari — Full Stack JavaScript Developer',
-    description: 'Self-taught Full Stack developer from Casablanca.',
-    creator: '@Yosufuu',
-    images: ['/og.webp'],
+    title,
+    description,
+    images: [{ url: '/og.webp', alt: title }],
   },
   robots: {
     index: true,
     follow: true,
     googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
   },
-  alternates: { canonical: SITE_URL },
 };
 
 export default function RootLayout({
@@ -82,13 +65,7 @@ export default function RootLayout({
       lang='en'
       data-theme='dark'
       className={`${bebasNeue.variable} ${outfit.variable} ${jetbrainsMono.variable}`}>
-      <body suppressHydrationWarning>
-        <ReactLenis
-          root
-          options={{ lerp: 0.1, smoothWheel: true, syncTouch: false }}>
-          {children}
-        </ReactLenis>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

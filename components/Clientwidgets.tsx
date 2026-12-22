@@ -1,11 +1,9 @@
 'use client';
 
+import { MotionConfig } from 'framer-motion';
 import dynamic from 'next/dynamic';
 
 const SpotifyWidget = dynamic(() => import('@/components/SpotifyWidget'), {
-  ssr: false,
-});
-const KonamiEasterEgg = dynamic(() => import('@/components/KonamiEasterEgg'), {
   ssr: false,
 });
 const ThemeToggle = dynamic(() => import('@/components/ThemeToggle'), {
@@ -14,10 +12,9 @@ const ThemeToggle = dynamic(() => import('@/components/ThemeToggle'), {
 
 export default function ClientWidgets() {
   return (
-    <>
-      <KonamiEasterEgg />
+    <MotionConfig reducedMotion='user'>
       <ThemeToggle />
       <SpotifyWidget />
-    </>
+    </MotionConfig>
   );
 }

@@ -1,378 +1,262 @@
 'use client';
 
-import { memo, useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { EASE, OFFLINE_MSGS, POLL_INTERVAL } from '@/lib/constants';
+import { motion } from 'framer-motion';
 
 interface NowPlaying {
   isPlaying: boolean;
   title?: string;
   artist?: string;
-  album?: string;
-  albumArt?: string;
+  albumArt?: string | null;
   songUrl?: string;
-  progress?: number;
+  progress?: number | null;
   duration?: number;
+  sampledAt?: number;
 }
 
-const BarVisualizer = memo(function BarVisualizer() {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'flex-end',
-        gap: '2px',
-        height: '14px',
-      }}>
-      {[0.15, 0.3, 0.45, 0.6].map((delay, i) => (
-        <motion.span
-          key={i}
-          animate={{ height: ['30%', '100%', '50%', '80%', '30%'] }}
-          transition={{
-            duration: 0.9,
-            repeat: Infinity,
-            delay,
-            ease: 'easeInOut',
-          }}
-          style={{
-            display: 'block',
-            width: '2px',
-            background: 'var(--color-cyan)',
-            borderRadius: '1px',
-            minHeight: '3px',
-          }}
-        />
-      ))}
-    </div>
-  );
-});
+const PLAYING_INTERVAL = 5_000;
+const IDLE_INTERVAL = 15_000;
+const OFFLINE_MESSAGES = [
+  'shipping code...',
+  'in the zone 🎯',
+  'git commit -m "vibe"',
+  'console.log(life)',
+  'brewing coffee ☕',
+  'reading the docs',
+  'touching grass 🌿',
+  'thinking deeply...',
+  'npm i happiness',
+];
 
 function OfflineMessage() {
-  const [idx, setIdx] = useState(() =>
-    Math.floor(Math.random() * OFFLINE_MSGS.length),
-  );
+  const [index, setIndex] = useState(() => Math.floor(Math.random() * OFFLINE_MESSAGES.length));
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const messageRef = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const label = labelRef.current;
+    const message = messageRef.current;
+    if (!label || !message) return;
+
+    const syncWidth = () => {
+      label.style.width = `${message.getBoundingClientRect().width}px`;
+    };
+    syncWidth();
+    const observer = new ResizeObserver(syncWidth);
+    observer.observe(message);
+    return () => observer.disconnect();
+  }, [index]);
 
   useEffect(() => {
-    const id = setInterval(
-      () => setIdx((i) => (i + 1) % OFFLINE_MSGS.length),
-      8000,
-    );
-    return () => clearInterval(id);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setIndex((current) => (current + 1) % OFFLINE_MESSAGES.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
   }, []);
 
   return (
-    <span
-      style={{
-        fontFamily: 'var(--font-mono)',
-        fontSize: '11px',
-        color: 'var(--color-faint)',
-        whiteSpace: 'nowrap',
-      }}>
-      {OFFLINE_MSGS[idx]}
+    <span className='spotify-offline-label' ref={labelRef}>
+      <span className='spotify-offline-message' key={index} ref={messageRef}>
+        {OFFLINE_MESSAGES[index]}
+      </span>
     </span>
   );
 }
 
-function AlbumSkeleton() {
+function SpotifyIcon() {
   return (
-    <div
-      style={{
-        width: '100%',
-        aspectRatio: '1/1',
-        background: 'var(--color-surface2)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-        style={{
-          width: '28px',
-          height: '28px',
-          borderRadius: '50%',
-          border: '2px solid var(--color-border2)',
-          borderTopColor: '#1DB954',
-        }}
-      />
+    <svg className='spotify-icon' aria-hidden='true' width='16' height='16' viewBox='0 0 24 24' fill='currentColor'>
+      <path d='M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z' />
+    </svg>
+  );
+}
+
+function formatTime(ms: number) {
+  const seconds = Math.floor(ms / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function PlaybackProgress({ progress, duration, sampledAt }: {
+  progress: number;
+  duration: number;
+  sampledAt: number;
+}) {
+  const [position, setPosition] = useState(() => Math.min(duration, progress + Date.now() - sampledAt));
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setPosition(Math.min(duration, progress + Date.now() - sampledAt));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [duration, progress, sampledAt]);
+
+  return (
+    <div className='spotify-timing'>
+      <progress aria-label='Playback progress' value={position} max={duration} />
+      <div className='spotify-time'>
+        <span>{formatTime(position)}</span>
+        <span>{formatTime(duration)}</span>
+      </div>
     </div>
   );
 }
 
-function fmtTime(ms: number) {
-  return `${Math.floor(ms / 60000)}:${String(
-    Math.floor((ms % 60000) / 1000),
-  ).padStart(2, '0')}`;
-}
-
 export default function SpotifyWidget() {
-  const [data, setData] = useState<NowPlaying | null>(null);
+  const [sample, setSample] = useState<{ track: NowPlaying; at: number }>();
   const [expanded, setExpanded] = useState(false);
-  const [imgLoaded, setImgLoaded] = useState(false);
-  const [progress, setProgress] = useState(0);
-
+  const [failedArtwork, setFailedArtwork] = useState<string>();
   const widgetRef = useRef<HTMLDivElement>(null);
-  const pollRef = useRef<(() => Promise<void>) | undefined>(undefined);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
 
   useEffect(() => {
-    if (!expanded) return;
-    const handler = (e: MouseEvent) => {
-      if (widgetRef.current && !widgetRef.current.contains(e.target as Node))
-        setExpanded(false);
+    let timer: number;
+    let request: AbortController | undefined;
+    let retryAt = 0;
+
+    async function poll() {
+      const controller = new AbortController();
+      request = controller;
+      const deadline = window.setTimeout(() => controller.abort(), 8000);
+      let delay = IDLE_INTERVAL;
+
+      try {
+        const response = await fetch('/api/spotify', { signal: controller.signal });
+        if (response.status === 429) {
+          const retrySeconds = Number(response.headers.get('Retry-After'));
+          delay = Math.max(IDLE_INTERVAL, Number.isFinite(retrySeconds) ? retrySeconds * 1000 : 0);
+          retryAt = Date.now() + delay;
+          return;
+        }
+        if (!response.ok) return;
+        const track: NowPlaying = await response.json();
+        if (controller.signal.aborted) return;
+
+        const now = Date.now();
+        const age = Math.min(PLAYING_INTERVAL, Math.max(0, now - (track.sampledAt ?? now)));
+        setSample({ track, at: now - age });
+        if (!track.isPlaying) {
+          setExpanded(false);
+        } else {
+          delay = PLAYING_INTERVAL;
+        }
+      } catch {
+        // Keep the previous sample through transient failures.
+      } finally {
+        window.clearTimeout(deadline);
+        if (request === controller) {
+          request = undefined;
+          if (!document.hidden) timer = window.setTimeout(poll, delay);
+        }
+      }
+    }
+
+    function stopPolling() {
+      window.clearTimeout(timer);
+      request?.abort();
+      request = undefined;
+    }
+
+    function refreshOnReturn() {
+      if (document.hidden || request) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(poll, Math.max(0, retryAt - Date.now()));
+    }
+
+    function syncVisibility() {
+      if (document.hidden) stopPolling();
+      else refreshOnReturn();
+    }
+
+    if (!document.hidden) timer = window.setTimeout(poll, 1000);
+    document.addEventListener('visibilitychange', syncVisibility);
+    window.addEventListener('focus', refreshOnReturn);
+    return () => {
+      stopPolling();
+      document.removeEventListener('visibilitychange', syncVisibility);
+      window.removeEventListener('focus', refreshOnReturn);
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [expanded]);
-
-  useEffect(() => {
-    if (!expanded) return;
-    const handler = () => setExpanded(false);
-    window.addEventListener('scroll', handler, { passive: true });
-    return () => window.removeEventListener('scroll', handler);
-  }, [expanded]);
-
-  useEffect(() => {
-    const poll = async () => {
-      const res = await fetch('/api/spotify', { cache: 'no-store' });
-      const json = await res.json();
-      setData(json);
-      if (json.progress !== undefined) setProgress(json.progress);
-    };
-    pollRef.current = poll;
-    poll();
-    const id = setInterval(poll, POLL_INTERVAL);
-    return () => clearInterval(id);
   }, []);
 
   useEffect(() => {
-    if (!data?.isPlaying || !data?.duration) return;
-    const id = setInterval(() => {
-      setProgress((p) => {
-        const next = Math.min(p + 1000, data.duration!);
-        if (next >= data.duration!) setTimeout(() => pollRef.current?.(), 500);
-        return next;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [data?.isPlaying, data?.duration]);
+    if (!expanded) return;
+    function closeOnOutsidePress(event: PointerEvent) {
+      if (!widgetRef.current?.contains(event.target as Node)) setExpanded(false);
+    }
 
-  if (!data) return null;
+    document.addEventListener('pointerdown', closeOnOutsidePress);
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePress);
+  }, [expanded]);
 
-  const progressPct =
-    progress && data.duration ? (progress / data.duration) * 100 : 0;
-
-  const albumArt = data?.albumArt;
-  const isPlaying = data?.isPlaying;
+  if (!sample) return null;
+  const { track, at } = sample;
 
   return (
-    <motion.div
+    <div
+      className='spotify-widget'
       ref={widgetRef}
-      initial={{ x: 120, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      transition={{ delay: 3, duration: 0.6, ease: EASE }}
-      style={{
-        position: 'fixed',
-        bottom: '28px',
-        right: '28px',
-        zIndex: 500,
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !expanded) return;
+        setExpanded(false);
+        triggerRef.current?.focus();
       }}>
-      <AnimatePresence mode='wait'>
-        {!expanded ? (
-          <motion.div
-            key='pill'
-            onClick={() => isPlaying && setExpanded(true)}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ duration: 0.2, ease: EASE }}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '10px',
-              padding: '10px 16px',
-              background: 'var(--color-surface)',
-              border: `1px solid ${isPlaying ? 'rgba(0,212,255,0.25)' : 'var(--color-border)'}`,
-              borderRadius: '100px',
-              backdropFilter: 'blur(20px)',
-              boxShadow: isPlaying ? '0 8px 32px rgba(0,212,255,0.1)' : 'none',
-              cursor: isPlaying ? 'pointer' : 'default',
-              pointerEvents: isPlaying ? 'auto' : 'none',
-            }}>
-            <svg
-              width='14'
-              height='14'
-              viewBox='0 0 24 24'
-              fill={isPlaying ? '#1DB954' : 'var(--color-ghost)'}>
-              <path d='M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z' />
-            </svg>
-
-            {isPlaying ? (
-              <>
-                <BarVisualizer />
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '11px',
-                    color: 'var(--color-text2)',
-                    maxWidth: '140px',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}>
-                  {data.title}
-                </span>
-              </>
-            ) : (
-              <OfflineMessage />
-            )}
-          </motion.div>
-        ) : (
-          <motion.div
-            key='card'
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: 0.25, ease: EASE }}
-            style={{
-              width: '260px',
-              background: 'var(--color-surface)',
-              border: '1px solid rgba(0,212,255,0.2)',
-              borderRadius: '16px',
-              overflow: 'hidden',
-              backdropFilter: 'blur(24px)',
-              boxShadow: 'var(--shadow-card)',
-            }}>
-            {/* album art + skeleton */}
-            {albumArt && (
-              <div
-                style={{
-                  position: 'relative',
-                  width: '100%',
-                  aspectRatio: '1/1',
-                }}>
-                {!imgLoaded && <AlbumSkeleton />}
+      {track.isPlaying ? (
+        <button
+          className='spotify-pill'
+          type='button'
+          ref={triggerRef}
+          aria-expanded={expanded}
+          aria-controls={expanded ? panelId : undefined}
+          aria-label={`Now playing: ${track.title ?? 'Spotify'}`}
+          onClick={() => setExpanded((open) => !open)}>
+          <SpotifyIcon />
+          <span>{track.title ?? 'Now playing'}</span>
+          <svg className='spotify-chevron' aria-hidden='true' width='14' height='14' viewBox='0 0 16 16' fill='none'>
+            <path d='m4 6 4 4 4-4' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' />
+          </svg>
+        </button>
+      ) : (
+        <div className='spotify-pill spotify-offline'>
+          <SpotifyIcon />
+          <OfflineMessage />
+        </div>
+      )}
+      {expanded && track.isPlaying && (
+        <motion.div
+          className='spotify-panel'
+          id={panelId}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.18 }}>
+          <div className='spotify-track'>
+            <div className='spotify-art'>
+              {track.albumArt && track.albumArt !== failedArtwork ? (
                 <Image
-                  key={albumArt}
-                  src={albumArt}
-                  alt={data.album ?? 'album art'}
+                  key={track.albumArt}
+                  src={track.albumArt}
+                  alt=''
                   fill
-                  priority={false}
-                  sizes='260px'
-                  style={{
-                    objectFit: 'cover',
-                    opacity: imgLoaded ? 1 : 0,
-                    transition: 'opacity 0.3s ease',
-                  }}
-                  onLoad={() => setImgLoaded(true)}
+                  sizes='48px'
+                  onError={() => setFailedArtwork(track.albumArt ?? undefined)}
                 />
-                <div
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background:
-                      'linear-gradient(to bottom, transparent 50%, var(--color-surface) 100%)',
-                    opacity: imgLoaded ? 1 : 0,
-                    transition: 'opacity 0.3s ease',
-                  }}
-                />
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: '12px',
-                    right: '12px',
-                    background: 'rgba(0,0,0,0.6)',
-                    borderRadius: '100px',
-                    padding: '4px 10px',
-                    backdropFilter: 'blur(8px)',
-                  }}>
-                  <BarVisualizer />
-                </div>
-              </div>
-            )}
-
-            {/* info */}
-            <div style={{ padding: '16px' }}>
-              <a
-                href={data.songUrl}
-                target='_blank'
-                rel='noreferrer'
-                onClick={(e) => e.stopPropagation()}
-                style={{ textDecoration: 'none' }}>
-                <p
-                  style={{
-                    fontFamily: 'var(--font-body)',
-                    fontSize: '14px',
-                    fontWeight: 600,
-                    color: 'var(--color-text)',
-                    marginBottom: '3px',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}>
-                  {data.title}
-                </p>
-                <p
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '11px',
-                    color: 'var(--color-faint)',
-                    marginBottom: '14px',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}>
-                  {data.artist}
-                </p>
-              </a>
-
-              {/* progress bar */}
-              <div
-                style={{
-                  height: '2px',
-                  background: 'var(--color-border)',
-                  borderRadius: '2px',
-                  overflow: 'hidden',
-                }}>
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${progressPct}%` }}
-                  transition={{ duration: 0.5 }}
-                  style={{
-                    height: '100%',
-                    background:
-                      'linear-gradient(90deg, #1DB954, var(--color-cyan))',
-                    borderRadius: '2px',
-                  }}
-                />
-              </div>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  marginTop: '6px',
-                }}>
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '9px',
-                    color: 'var(--color-ghost)',
-                  }}>
-                  {fmtTime(progress)}
-                </span>
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '9px',
-                    color: 'var(--color-ghost)',
-                  }}>
-                  {data.duration ? fmtTime(data.duration) : '0:00'}
-                </span>
-              </div>
+              ) : <SpotifyIcon />}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+            <div className='spotify-track-info'>
+              <p className='spotify-title'>{track.title ?? 'Now playing'}</p>
+              {track.artist && <p className='spotify-artist'>{track.artist}</p>}
+            </div>
+          </div>
+          {track.duration && track.progress != null ? (
+            <PlaybackProgress key={at} duration={track.duration} progress={track.progress} sampledAt={at} />
+          ) : null}
+          {track.songUrl && (
+            <a className='spotify-link' href={track.songUrl} target='_blank' rel='noreferrer'>
+              Open in Spotify <span aria-hidden='true'>↗</span>
+            </a>
+          )}
+        </motion.div>
+      )}
+    </div>
   );
 }
