@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { socialLinks } from '@/lib/constants';
 
 export default function SocialLinks() {
@@ -6,7 +7,8 @@ export default function SocialLinks() {
       {socialLinks.map(({ name, url }) => (
         <li key={name}>
           <a href={url} target='_blank' rel='noreferrer'>
-            {name} <span aria-hidden='true'>↗</span>
+            <Image src={`/icons/${name}.svg`} alt='' width={15} height={15} />
+            {name}
           </a>
         </li>
       ))}
