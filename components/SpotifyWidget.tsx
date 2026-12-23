@@ -221,6 +221,7 @@ export default function SpotifyWidget() {
 
   if (!sample) return null;
   const { track, at } = sample;
+  const artwork = track.albumArt === failedArtwork ? null : track.albumArt;
   const trackInfo = (
     <>
       <p className='spotify-title'>{track.title ?? 'Now playing'}</p>
@@ -249,6 +250,16 @@ export default function SpotifyWidget() {
           <SpotifyIcon />
           <PlayingBars />
           <span className='spotify-pill-title' title={track.title}>{track.title ?? 'Now playing'}</span>
+          {artwork && (
+            <Image
+              key={artwork}
+              src={artwork}
+              alt=''
+              width={22}
+              height={22}
+              onError={() => setFailedArtwork(artwork)}
+            />
+          )}
         </button>
       ) : (
         <div className='spotify-pill spotify-offline'>
@@ -269,15 +280,15 @@ export default function SpotifyWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}>
-            {track.albumArt && track.albumArt !== failedArtwork && (
+            {artwork && (
               <div className='spotify-art'>
                 <Image
-                  key={track.albumArt}
-                  src={track.albumArt}
+                  key={artwork}
+                  src={artwork}
                   alt=''
                   fill
                   sizes='(max-width: 300px) calc(100vw - 40px), 260px'
-                  onError={() => setFailedArtwork(track.albumArt ?? undefined)}
+                  onError={() => setFailedArtwork(artwork)}
                 />
                 <div className='spotify-art-indicator'><PlayingBars /></div>
               </div>

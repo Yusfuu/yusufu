@@ -572,6 +572,16 @@ main,
   display: none;
 }
 
+.spotify-pill:has(img) {
+  padding: 6px 10px 6px 16px;
+}
+
+.spotify-pill img {
+  flex: none;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
 button.spotify-pill:hover {
   border-color: var(--color-spotify);
   background: var(--color-surface2);
