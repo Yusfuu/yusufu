@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import FoxFace from './FoxFace';
 
 export default function HeroPortrait() {
   return (
@@ -16,15 +16,7 @@ export default function HeroPortrait() {
         currentTarget.style.removeProperty('--tilt-x');
         currentTarget.style.removeProperty('--tilt-y');
       }}>
-      <Image
-        className='hero-portrait'
-        src='/pmdr.webp'
-        alt=''
-        width={400}
-        height={400}
-        sizes='(max-width: 395px) 58vw, (max-width: 800px) 230px, (max-width: 845px) 245px, (max-width: 1310px) 29vw, 380px'
-        preload
-      />
+      <FoxFace />
     </div>
   );
 }
