@@ -8,6 +8,8 @@ const bebasNeue = Bebas_Neue({
   subsets: ['latin'],
   variable: '--font-display',
   display: 'swap',
+  adjustFontFallback: false,
+  fallback: ['Condensed fallback', 'Heading fallback', 'sans-serif'],
 });
 
 const outfit = Outfit({
@@ -20,6 +22,8 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-mono',
   display: 'swap',
+  adjustFontFallback: false,
+  fallback: ['monospace'],
 });
 
 const title = `Youssef Hajjari — ${HEADLINE}`;
@@ -65,6 +69,13 @@ export default function RootLayout({
       lang='en'
       data-theme='dark'
       className={`${bebasNeue.variable} ${outfit.variable} ${jetbrainsMono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            if (localStorage.getItem('yh-theme') === 'light') document.documentElement.dataset.theme = 'light';
+          } catch {}
+        ` }} />
+      </head>
       <body>{children}</body>
     </html>
   );

@@ -1,17 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    if (typeof window === 'undefined') return 'dark';
-    return localStorage.getItem('yh-theme') === 'light' ? 'light' : 'dark';
-  });
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme);
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
 
   return (
     <button
@@ -19,7 +12,12 @@ export default function ThemeToggle() {
       type='button'
       onClick={() => {
         setTheme(nextTheme);
-        localStorage.setItem('yh-theme', nextTheme);
+        document.documentElement.dataset.theme = nextTheme;
+        try {
+          localStorage.setItem('yh-theme', nextTheme);
+        } catch {
+          // Keep the theme active for this page when storage is disabled.
+        }
       }}
       aria-label={`Switch to ${nextTheme} mode`}>
       <svg

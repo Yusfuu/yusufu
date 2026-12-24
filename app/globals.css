@@ -141,6 +141,19 @@ main,
   text-transform: uppercase;
 }
 
+/* Match the name's width in Bebas Neue while the font downloads. */
+@font-face {
+  font-family: 'Condensed fallback';
+  src: local('Impact');
+  size-adjust: 76.85%;
+}
+
+@font-face {
+  font-family: 'Heading fallback';
+  src: local('Arial Bold'), local('Roboto Bold'), local('Arial'), local('Roboto');
+  size-adjust: 55%;
+}
+
 .hero h1,
 .section-heading {
   font-family: var(--font-display);
@@ -164,7 +177,8 @@ main,
 
 .hero-description,
 .section-copy {
-  max-width: 60ch;
+  /* Keep Outfit's 60ch width even when the fallback has narrower digits. */
+  max-width: 39.36em;
   color: var(--color-muted);
   font-size: clamp(1rem, 2vw, 1.125rem);
   line-height: 1.7;
