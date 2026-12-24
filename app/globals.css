@@ -586,6 +586,10 @@ main,
   object-fit: cover;
 }
 
+button.spotify-pill {
+  box-shadow: 0 0 16px color-mix(in srgb, var(--color-spotify) 16%, transparent);
+}
+
 button.spotify-pill:hover {
   border-color: var(--color-spotify);
   background: var(--color-surface2);
@@ -703,6 +707,11 @@ button.spotify-pill:hover {
   gap: 2px;
   height: 11px;
   color: var(--color-spotify);
+}
+
+.spotify-bars,
+.spotify-timing progress {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-spotify) 30%, transparent));
 }
 
 .spotify-bars i {
